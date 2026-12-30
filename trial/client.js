@@ -126,7 +126,7 @@ function present(t){
    const row=elements.slice(i,i+n);
    let ratios=row.map(el=>Number(el.dataset.ratio||1.5));
    if(n>1&&ratios.some(x=>x>3.5||x<.35)){n=1;ratios=ratios.slice(0,1)}
-   const h=Math.min((width-(n-1)*(mobile?2:14))/ratios.reduce((a,b)=>a+b,0),n===1?window.innerHeight*.79:window.innerHeight*.68);
+   const h=Math.min((width-(n-1)*(mobile?8:14))/ratios.reduce((a,b)=>a+b,0),n===1?window.innerHeight*.79:window.innerHeight*.68);
    row.slice(0,n).forEach((el,j)=>{el.style.width=(h*ratios[j]-.08)+'px';el.style.height=h+'px'});
    i+=n;
   }

@@ -17,8 +17,20 @@ function updateActions(){
  const word=save?'Save':'Download';
  const label=word+(list.length?' '+list.length:files.length>1?' All':'');
  const target=selection.length===1?get(selection[0]):list.length?'Marti Studios.zip':allUrl;
- $('bar').innerHTML=(save?'<button class="cream" id="save">'+label+'</button>':'<a download class="cream" href="'+target+'">'+label+'</a>');
- if(save)$('save').onclick=()=>prepare(selection);
+ const control=$('selectFiles');
+ const action=$('primaryAction');
+ const narrow=matchMedia('(max-width:710px)').matches;
+ if(control)(narrow?$('bar'):$('tools')).append(control);
+ const count=list.length;
+ $('pickedCount').textContent=selecting?(count?count+' selected':'Select items'):'';
+ action.innerHTML=(save?'<button class="cream" id="save">'+label+'</button>':'<a download class="cream" href="'+target+'">'+label+'</a>');
+ const button=action.firstChild;
+ button.setAttribute('aria-label',label);
+ if(narrow)button.innerHTML=icon(save?'share':'download')+(save?'':'<span>'+label+'</span>');
+ if(selecting&&!count){
+  button.setAttribute('aria-disabled','true');
+  button.onclick=e=>e.preventDefault();
+ }else if(save)button.onclick=()=>prepare(selection);
 }
 function toggle(i){
  if(chosen.has(i))chosen.delete(i);else chosen.add(i);
@@ -70,7 +82,7 @@ function selectMode(on){
  selecting=on;
  $('selectFiles').textContent=on?'Cancel':'Select';
  if(!on)for(const n of [...chosen])toggle(n);
- panel.classList.toggle('selecting',on);
+ panel.classList.toggle('selecting',on);updateActions();
  panel.querySelectorAll('.pick').forEach(el=>el.hidden=!on);
 }
 function show(i){
@@ -92,10 +104,11 @@ function present(t){
  panel.innerHTML=(heading||t.message?'<div class="slate">'+(heading?'<h1>'+esc(t.title)+'</h1>':'')+(t.message?'<div class="message">'+esc(t.message)+'</div>':'')+'</div>':'')+
  '<div class="film">'+files.map((f,i)=>{
   const name=esc(f.name), k=kind(f);
-  const content=k==='image'?'<img alt="'+name+'" '+(i?'loading="lazy"':'')+' src="'+src(i)+'">':k==='video'?'<video muted playsinline preload="none" data-video="'+src(i)+'#t=0.1"></video><span class="movie"><b class="play"></b></span>':'<span class="fileName">'+icon('file')+name+'</span>';
+  const content=k==='image'?'<img alt="'+name+'" '+(i?'loading="lazy"':'')+' src="'+src(i)+'">':k==='video'?'<video muted playsinline preload="none" data-video="'+src(i)+'#t=0.1"></video><span class="movie"><b class="play"></b></span><span class="filmTime"></span>':'<span class="fileName">'+icon('file')+name+'</span>';
   return '<figure id="frame'+i+'"><button data-open="'+i+'" aria-label="'+(k?'Preview ':'Download ')+name+'">'+content+'</button><button hidden class="pick" id="pick'+i+'" data-pick="'+i+'" aria-label="Select '+name+'" aria-pressed="false"></button></figure>'
- }).join('')+'</div><div id="bar"></div>';
+ }).join('')+'</div><div id="bar"><div id="primaryAction"></div><span id="pickedCount" role="status"></span></div>';
  updateActions();
+ matchMedia('(max-width:710px)').addEventListener('change',updateActions);
  panel.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>show(+el.dataset.open));
  panel.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>toggle(+el.dataset.pick));
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
@@ -108,22 +121,28 @@ function present(t){
   const width=$('panel').clientWidth;
   let i=0;
   while(i<elements.length){
-   let n=i===0?1:Math.min(elements.length-i,width<760?2:3);
+   const mobile=matchMedia('(max-width:710px)').matches;
+   let n=i===0||mobile&&elements.length<=3?1:Math.min(elements.length-i,width<760?2:3);
    const row=elements.slice(i,i+n);
    let ratios=row.map(el=>Number(el.dataset.ratio||1.5));
    if(n>1&&ratios.some(x=>x>3.5||x<.35)){n=1;ratios=ratios.slice(0,1)}
-   const h=Math.min((width-(n-1)*14)/ratios.reduce((a,b)=>a+b,0),n===1?window.innerHeight*.79:window.innerHeight*.68);
+   const h=Math.min((width-(n-1)*(mobile?2:14))/ratios.reduce((a,b)=>a+b,0),n===1?window.innerHeight*.79:window.innerHeight*.68);
    row.slice(0,n).forEach((el,j)=>{el.style.width=(h*ratios[j]-.08)+'px';el.style.height=h+'px'});
    i+=n;
   }
  };
  panel.querySelectorAll('.film img,.film video').forEach(m=>{
   const el=m.closest('figure');
-  const loaded=()=>{el.dataset.ratio=(m.naturalWidth||m.videoWidth)/(m.naturalHeight||m.videoHeight)||1.5;resize()};
+  const loaded=()=>{
+   if(m.tagName==='VIDEO'&&Number.isFinite(m.duration)){
+    const seconds=Math.round(m.duration),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds/60)%60;
+    el.querySelector('.filmTime').textContent=(hours?hours+':'+String(minutes).padStart(2,'0'):minutes)+':'+String(seconds%60).padStart(2,'0');
+   }
+   el.dataset.ratio=(m.naturalWidth||m.videoWidth)/(m.naturalHeight||m.videoHeight)||1.5;resize()};
   m.onload=loaded;m.onloadedmetadata=loaded;
   if(m.naturalWidth||m.videoWidth)loaded();
   m.onerror=()=>{m.parentElement.innerHTML='<span class="fileName">'+icon('file')+esc(files[Number(m.parentElement.dataset.open)].name)+'</span>'};
  });
  resize();window.addEventListener('resize',resize);
 }
-present({title:'Alps',message:'',files:[{name:'Alps.jpg',type:'image/jpeg',size:319708},{name:'Studio.mp4',type:'video/mp4',size:67712}]});
+present({title:'Files from Marti Studios',message:'',files:[{name:'Alps.jpg',type:'image/jpeg',size:319708},{name:'Studio.mp4',type:'video/mp4',size:67712}]});

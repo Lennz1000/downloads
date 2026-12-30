@@ -232,7 +232,7 @@ body:has(dialog[open]){overflow:hidden}
 .galleryPage{background:#fff;color:#131313;font:17px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color-scheme:light;--ink:#111;--muted:#555;--soft:#0000000d}
 .galleryPage header,.galleryPage main{width:min(100%,1240px);margin-inline:auto}
 .galleryPage header{min-height:94px;padding:env(safe-area-inset-top) 0 0}
-.studioName{font-size:21px;letter-spacing:-.045em;font-weight:680}
+.studioMark{display:block;object-fit:contain}
 .galleryPage main{padding:0 0 calc(122px + env(safe-area-inset-bottom));display:block;min-width:0}
 .galleryPage #panel{width:100%}
 .galleryPage .slate{display:grid;gap:14px;padding:12px 0 30px}
@@ -271,13 +271,13 @@ body:has(dialog[open]){overflow:hidden}
  .galleryPage header,.galleryPage main{width:100%}
  .galleryPage header{min-height:74px;padding-inline:20px}
  .galleryPage .slate{padding:6px 20px 24px}
- .studioName{font-size:19px}
+
  #bar .cream{width:min(100%,360px)}
  .film .movie{width:48px;height:48px}
  .galleryPage .tool strong{overflow:hidden}
 }
 /* Continuous preview corners. The outer row follows the content width. */
-.galleryPage #panel{display:grid;gap:18px}
+.galleryPage #panel{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .galleryPage .slate{padding-bottom:0}
 .galleryPage .film{gap:14px}
 .galleryPage .film figure,.tiles .tile{border-radius:18px;corner-shape:superellipse(1.5)}
@@ -287,4 +287,30 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:710px){
  .galleryPage main{width:calc(100% - 28px)}
  .galleryPage .slate{padding:0 6px}
+}
+
+.filmTime,#pickedCount{display:none}
+#primaryAction{display:flex;align-items:center}
+#bar #selectFiles{pointer-events:auto}
+#bar [aria-disabled=true]{opacity:.35}
+@media(max-width:710px){
+ .galleryPage header{min-height:calc(74px + env(safe-area-inset-top));justify-content:center}
+ .galleryPage .studioMark{width:114px;height:auto}
+ .galleryPage header nav:empty,.galleryPage .slate:not(:has(.message)),.galleryPage .slate h1{display:none}
+ .galleryPage main{width:100%;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .galleryPage .slate{padding:0 20px}
+ .galleryPage .film{gap:2px;align-content:flex-start}
+ .galleryPage .film figure{border-radius:0}
+ .film .movie{display:none}
+ .filmTime:not(:empty){display:block;position:absolute;right:0;bottom:0;color:#fff;font:570 14px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:24px 10px 8px 36px;text-shadow:0 1px 4px #000;background:radial-gradient(ellipse at right bottom,#0009,transparent 72%)}
+ #bar{align-items:center;justify-content:space-between;pointer-events:auto;background:#fff;border-top:.5px solid #0002;padding:6px 20px calc(6px + env(safe-area-inset-bottom)) 12px}
+ #bar .cream,#bar .cream:hover{min-width:44px;min-height:44px;padding:0 8px;width:auto;background:none;border-radius:0;color:#111;font-weight:450}
+ #bar .cream svg,.galleryPage .tool svg{width:25px;height:25px;stroke-width:1.55}
+ #bar #selectFiles{font-weight:450}
+ #pickedCount:not(:empty){display:block;font-size:16px;font-weight:540}
+ .galleryPage .look :is(.soft,.glass){background:none}
+ .galleryPage .pager{font-size:16px}
+ .galleryPage .tool strong{font-size:16px}
+ .galleryPage .pick[aria-pressed=true]:before{background:#007aff}
+ .galleryPage .pick svg{color:white}
 }
